@@ -11,9 +11,11 @@ python -m pip install -r requirements.txt pyinstaller
 
 python -m PyInstaller --noconfirm --onefile --windowed ^
   --name "GameMacroTool" ^
+  --specpath "build" ^
+  --paths "src" ^
   --hidden-import=pynput.keyboard._win32 ^
   --hidden-import=pynput.mouse._win32 ^
-  macro_gui.py
+  src\macro_gui.py
 
 if exist "dist\GameMacroTool.exe" (
     copy /Y "dist\GameMacroTool.exe" "GameMacroTool.exe" >nul
@@ -25,4 +27,4 @@ if exist "dist\GameMacroTool.exe" (
     echo [ERROR] Build failed. Check the messages above.
 )
 
-pause
+exit

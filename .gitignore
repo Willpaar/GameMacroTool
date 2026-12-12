@@ -1,0 +1,21 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build artifacts & standalone executable
+build/
+dist/
+*.spec
+GameMacroTool.exe
+
+# Local runtime state & temporary/personal macros
+macro.json
+macro_settings.json
+saved_macros/*.json
+
+# Windows & editor files
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
