@@ -48,7 +48,6 @@ class MacroTool:
 
     @staticmethod
     def serialize_key(key):
-<<<<<<< HEAD
         char = getattr(key, "char", None)
         if char is not None:
             return {"kind": "char", "value": char}
@@ -80,18 +79,6 @@ class MacroTool:
         if kind == "vk" and value is not None:
             return keyboard.KeyCode.from_vk(int(value))
         return None
-=======
-        try:
-            return {"kind": "char", "value": key.char}
-        except AttributeError:
-            return {"kind": "special", "value": key.name}
-
-    @staticmethod
-    def deserialize_key(data):
-        if data["kind"] == "char":
-            return data["value"]
-        return getattr(keyboard.Key, data["value"])
->>>>>>> 95e9e8f26f9e202b478e1dbdbab8e9ec1172ff5c
 
     def load_events_from_file(self, filepath: str | None = None, mark_session_recorded: bool = False):
         target = filepath or self.macro_file
@@ -191,10 +178,7 @@ class MacroTool:
         loop_delay = max(0.0, float(loop_delay_sec))
         infinite = loops == 0
         iteration = 0
-<<<<<<< HEAD
         error_msg = None
-=======
->>>>>>> 95e9e8f26f9e202b478e1dbdbab8e9ec1172ff5c
 
         try:
             while not self.stop_requested and (infinite or iteration < loops):
@@ -203,11 +187,7 @@ class MacroTool:
                 self._emit_status(f"{label} (Abort: {abort_hotkey_label.upper()})")
 
                 last_t = 0.0
-<<<<<<< HEAD
                 for idx, ev in enumerate(saved_events):
-=======
-                for ev in saved_events:
->>>>>>> 95e9e8f26f9e202b478e1dbdbab8e9ec1172ff5c
                     if self.stop_requested:
                         break
                     raw_delay = max(0.0, ev["t"] - last_t)
@@ -215,12 +195,9 @@ class MacroTool:
                     last_t = ev["t"]
                     if self.stop_requested:
                         break
-<<<<<<< HEAD
                     try:
                         self.dispatch_event(ev)
                     except Exception as exc:
-                        # Skip bad/unsupported key events instead of killing playback,
-                        # or record the last error if it's a hard failure.
                         error_msg = f"Skipped event #{idx} ({ev.get('type')}): {exc}"
 
                 if not self.stop_requested and (infinite or iteration < loops) and loop_delay > 0:
@@ -231,22 +208,11 @@ class MacroTool:
             self.playing = False
             self.stop_requested = False
             self._emit_status(error_msg or "Idle")
-=======
-                    self.dispatch_event(ev)
-
-                if not self.stop_requested and (infinite or iteration < loops) and loop_delay > 0:
-                    self._sleep_interruptible(loop_delay)
-        finally:
-            self.playing = False
-            self.stop_requested = False
-            self._emit_status("Idle")
->>>>>>> 95e9e8f26f9e202b478e1dbdbab8e9ec1172ff5c
             self._emit_state_change()
 
     def dispatch_event(self, ev: dict):
         etype = ev["type"]
         if etype == "key_down":
-<<<<<<< HEAD
             key = self.deserialize_key(ev.get("key"))
             if key is not None:
                 self.kb_controller.press(key)
@@ -254,11 +220,6 @@ class MacroTool:
             key = self.deserialize_key(ev.get("key"))
             if key is not None:
                 self.kb_controller.release(key)
-=======
-            self.kb_controller.press(self.deserialize_key(ev["key"]))
-        elif etype == "key_up":
-            self.kb_controller.release(self.deserialize_key(ev["key"]))
->>>>>>> 95e9e8f26f9e202b478e1dbdbab8e9ec1172ff5c
         elif etype == "mouse_move":
             self.mouse_controller.position = (ev["x"], ev["y"])
         elif etype == "mouse_click":
