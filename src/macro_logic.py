@@ -48,11 +48,17 @@ class MacroTool:
 
     @staticmethod
     def serialize_key(key):
-        char = getattr(key, "char", None)
-        if char is not None:
-            return {"kind": "char", "value": char}
-
         vk = getattr(key, "vk", None)
+        char = getattr(key, "char", None)
+
+        if isinstance(char, str) and len(char) == 1:
+            code = ord(char)
+            # Windows sends ASCII control chars (e.g. \x03 for Ctrl+C, \x16 for Ctrl+V)
+            if 1 <= code <= 26:
+                letter = chr(code + 96)
+                return {"kind": "char", "value": letter, "vk": vk, "ctrl_char": True}
+            return {"kind": "char", "value": char, "vk": vk}
+
         name = getattr(key, "name", None)
         if name and hasattr(keyboard.Key, name):
             return {"kind": "special", "value": name, "vk": vk}
@@ -66,18 +72,26 @@ class MacroTool:
             return None
         kind = data.get("kind")
         value = data.get("value")
+        vk = data.get("vk")
 
-        if kind == "char" and value is not None:
-            return value
+        if kind == "char" and isinstance(value, str) and value:
+            if len(value) == 1 and 1 <= ord(value) <= 26:
+                value = chr(ord(value) + 96)
+            if vk is not None and not data.get("ctrl_char"):
+                return keyboard.KeyCode.from_vk(int(vk), char=value) if "char" in keyboard.KeyCode.from_vk.__code__.co_varnames else keyboard.KeyCode.from_char(value)
+            return keyboard.KeyCode.from_char(value)
+
         if kind == "special" and isinstance(value, str):
             special = getattr(keyboard.Key, value, None)
             if special is not None:
                 return special
-            if data.get("vk") is not None:
-                return keyboard.KeyCode.from_vk(int(data["vk"]))
+            if vk is not None:
+                return keyboard.KeyCode.from_vk(int(vk))
             return None
+
         if kind == "vk" and value is not None:
             return keyboard.KeyCode.from_vk(int(value))
+
         return None
 
     def load_events_from_file(self, filepath: str | None = None, mark_session_recorded: bool = False):
